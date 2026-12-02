@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Conciliación bancaria · BioLacta</title>
+<style>
+:root{--bg:#f4f2ec;--card:#fff;--ink:#1c2321;--mut:#69716d;--line:#dcd8cd;--acc:#1f5c4a;--acc2:#e6efe9;--bad:#a8321f;--bad2:#f8e9e5;--warn:#8a5a00;--warn2:#fbf1d6;--ok:#1f5c4a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 "Segoe UI",system-ui,-apple-system,Roboto,sans-serif}
+header{padding:22px 28px 6px;display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}
+h1{font-size:22px;margin:0;letter-spacing:-.01em}
+header span{color:var(--mut)}
+main{padding:10px 28px 120px;max-width:1500px;margin:0 auto}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin:12px 0}
+h2{font-size:13px;text-transform:uppercase;letter-spacing:.07em;color:var(--mut);margin:0 0 10px;font-weight:600}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:900px){.grid2{grid-template-columns:1fr}}
+.drop{border:2px dashed var(--line);border-radius:10px;padding:18px;text-align:center;cursor:pointer;transition:.15s;background:#fbfaf7}
+.drop:hover,.drop.over{border-color:var(--acc);background:var(--acc2)}
+.drop b{display:block;font-size:15px;margin-bottom:2px}
+.drop small{color:var(--mut)}
+.files{margin-top:8px;font-size:13px}
+.files div{padding:3px 0}
+.okc{color:var(--ok)} .badc{color:var(--bad)}
+.row{display:flex;gap:14px;flex-wrap:wrap;align-items:flex-end}
+label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--mut);font-weight:600}
+select,input[type=text],input[type=date],input[type=number]{font:inherit;padding:7px 9px;border:1px solid var(--line);border-radius:7px;background:#fff;color:var(--ink);min-width:130px}
+select{min-width:250px}
+button{font:inherit;font-weight:600;padding:8px 16px;border-radius:7px;border:1px solid var(--acc);background:var(--acc);color:#fff;cursor:pointer}
+button.sec{background:#fff;color:var(--acc)}
+button.mini{padding:3px 9px;font-size:12px}
+button:disabled{opacity:.4;cursor:not-allowed}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.kpi .t{font-size:12px;color:var(--mut);font-weight:600}
+.kpi .v{font-size:21px;font-weight:650;font-variant-numeric:tabular-nums;margin-top:2px}
+.kpi .s{font-size:12px;color:var(--mut)}
+.kpi.bad{border-color:var(--bad);background:var(--bad2)} .kpi.bad .v{color:var(--bad)}
+.kpi.good{border-color:var(--ok);background:var(--acc2)} .kpi.good .v{color:var(--ok)}
+.tabs{display:flex;gap:4px;margin:18px 0 0;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.tab{padding:9px 14px;cursor:pointer;border:1px solid transparent;border-bottom:none;border-radius:8px 8px 0 0;color:var(--mut);font-weight:600;background:none}
+.tab.on{background:var(--card);border-color:var(--line);color:var(--ink);margin-bottom:-1px}
+.tab i{font-style:normal;background:var(--line);border-radius:10px;padding:1px 7px;font-size:12px;margin-left:5px;color:var(--ink)}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th{text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--mut);padding:6px 8px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--card)}
+td{padding:5px 8px;border-bottom:1px solid #eeebe3;vertical-align:top}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+td.f{white-space:nowrap;color:var(--mut)}
+tr.sel td{background:var(--acc2)}
+tr.pick{cursor:pointer}
+tr.pick:hover td{background:#f6f4ee} tr.pick.sel:hover td{background:var(--acc2)}
+.neg{color:var(--bad)}
+.hint{display:block;font-size:12px;color:var(--warn)}
+.badge{display:inline-block;font-size:11px;font-weight:700;padding:1px 7px;border-radius:9px;background:var(--acc2);color:var(--acc)}
+.badge.w{background:var(--warn2);color:var(--warn)}
+.grp{border:1px solid var(--line);border-radius:8px;margin:8px 0;padding:8px 10px;display:grid;grid-template-columns:1fr 1fr auto;gap:12px;align-items:start}
+.grp .h{grid-column:1/-1;display:flex;gap:8px;align-items:center;font-size:12px;color:var(--mut)}
+.grp .li{display:flex;justify-content:space-between;gap:10px;font-size:13px;padding:1px 0}
+.grp .li span:last-child{font-variant-numeric:tabular-nums;white-space:nowrap}
+.aviso{background:var(--warn2);border:1px solid #e6cf8c;color:#5c3d00;border-radius:8px;padding:9px 12px;margin:8px 0}
+.aviso.err{background:var(--bad2);border-color:#e3b3a9;color:#7a2416}
+.bar{position:fixed;left:0;right:0;bottom:0;background:var(--ink);color:#fff;padding:12px 28px;display:none;gap:22px;align-items:center;flex-wrap:wrap;font-variant-numeric:tabular-nums}
+.bar.on{display:flex}
+.bar button{background:#fff;color:var(--ink);border-color:#fff}
+.bar button.sec{background:transparent;color:#fff;border-color:#777}
+.mut{color:var(--mut)} .small{font-size:12px}
+.scroll{max-height:62vh;overflow:auto}
+.hide{display:none}
+</style>
+</head>
+<body>
+<header><h1>Conciliación bancaria</h1><span>Mayor de PSIG contra estado de cuenta · los archivos se procesan en esta computadora, no se suben a ningún servidor</span></header>
+<main>
+  <div class="card">
+    <h2>1 · Archivos</h2>
+    <div class="grid2">
+      <div>
+        <div class="drop" id="dropM"><b>Mayor de PSIG</b><small>Excel (.xlsx / .xls). Puede traer uno o varios bancos.</small></div>
+        <input type="file" id="fileM" accept=".xlsx,.xls" class="hide">
+        <div class="files" id="filesM"></div>
+      </div>
+      <div>
+        <div class="drop" id="dropB"><b>Estado de cuenta del banco</b><small>BBVA: PDF original · BROU e Itaú: Excel. Se pueden cargar varios.</small></div>
+        <input type="file" id="fileB" accept=".pdf,.xlsx,.xls" multiple class="hide">
+        <div class="files" id="filesB"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card" id="cfg" style="display:none">
+    <h2>2 · Qué comparar</h2>
+    <div class="row">
+      <label>Cuenta en el banco<select id="selB"></select></label>
+      <label>Cuenta en el mayor (rubro · banco)<select id="selM"></select></label>
+      <label>Desde<input type="date" id="desde"></label>
+      <label>Hasta<input type="date" id="hasta"></label>
+    </div>
+    <div class="row" style="margin-top:12px">
+      <label>Saldo inicial banco<input type="text" id="iniB" placeholder="0,00"></label>
+      <label>Saldo inicial mayor<input type="text" id="iniM" placeholder="0,00"></label>
+      <label title="Cuántos días puede haber entre la fecha del banco y la del mayor">Días de diferencia admitidos<input type="number" id="dias" value="5" min="0" max="31" style="min-width:90px;width:110px"></label>
+      <label title="Diferencia máxima de importe para considerar que es el mismo movimiento">Diferencia de centavos admitida<input type="text" id="tol" value="0,50" style="min-width:90px;width:110px"></label>
+      <button id="go">Conciliar</button>
+    </div>
+    <div id="cfgAvisos"></div>
+  </div>
+
+  <div id="res" style="display:none">
+    <div class="kpis" id="kpis"></div>
+    <div id="avisos"></div>
+    <div class="tabs" id="tabs"></div>
+    <div class="card" style="margin-top:0;border-top-left-radius:0" id="panel"></div>
+    <div class="row"><button id="exp" class="sec">Descargar resultado en Excel</button><span class="mut small">Importes: positivo = entra plata a la cuenta, negativo = sale.</span></div>
+  </div>
+</main>
+<div class="bar" id="bar"></div>
+
+<script src="vendor/xlsx.full.min.js"></script>
+<script src="vendor/pdf.min.js"></script>
+<script src="core.js"></script>
+<script>
+'use strict';
+pdfjsLib.GlobalWorkerOptions.workerSrc = 'vendor/pdf.worker.min.js';
+const C = window.Core, $ = id => document.getElementById(id);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const money = c => '<span class="' + (c < 0 ? 'neg' : '') + '">' + C.fmtMoney(c) + '</span>';
+const S = { mayor: null, mayorFile: '', bancos: [], bFiles: [], R: null, tab: 'pend', sel: new Set() };
+const iso = n => { const d = new Date(n * 86400000); return d.toISOString().slice(0, 10); };
+const fromIso = s => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s || ''); return m ? C.dayFromYMD(+m[1], +m[2], +m[3]) : null; };
+const MONEDA = { UYU: 'pesos', USD: 'dólares', EUR: 'euros' };
+
+// ---------- carga de archivos ----------
+function drop(zone, input, fn) {
+  zone.onclick = () => input.click();
+  input.onchange = () => { fn([...input.files]); input.value = ''; };
+  zone.ondragover = e => { e.preventDefault(); zone.classList.add('over'); };
+  zone.ondragleave = () => zone.classList.remove('over');
+  zone.ondrop = e => { e.preventDefault(); zone.classList.remove('over'); fn([...e.dataTransfer.files]); };
+}
+const readBuf = f => new Promise((ok, ko) => { const r = new FileReader(); r.onload = () => ok(new Uint8Array(r.result)); r.onerror = ko; r.readAsArrayBuffer(f); });
+
+drop($('dropM'), $('fileM'), async files => {
+  const f = files[0]; if (!f) return;
+  try {
+    const wb = XLSX.read(await readBuf(f), { type: 'array', cellNF: true });
+    const m = C.parseMayor(XLSX, wb);
+    if (!m.items.length) throw new Error('No encontré movimientos. ¿Es el mayor analítico exportado de PSIG?');
+    S.mayor = m; S.mayorFile = f.name;
+    $('filesM').innerHTML = '<div class="okc">✓ ' + esc(f.name) + ' — ' + m.items.length + ' asientos, ' + m.cuentas.length + ' cuenta(s), importes en ' + (MONEDA[m.moneda] || 'moneda no identificada') + '</div>';
+  } catch (e) { S.mayor = null; $('filesM').innerHTML = '<div class="badc">✗ ' + esc(f.name) + ': ' + esc(e.message) + '</div>'; }
+  refreshCfg();
+});
+
+drop($('dropB'), $('fileB'), async files => {
+  for (const f of files) {
+    try {
+      let cuentas;
+      const buf = await readBuf(f);
+      if (/\.pdf$/i.test(f.name)) {
+        const lines = await C.pdfLines(pdfjsLib, buf);
+        if (lines.length < 5) throw new Error('este PDF no tiene texto (parece impreso o escaneado). Hay que usar el PDF tal cual se descarga del banco, sin pasarlo por "Imprimir como PDF".');
+        cuentas = C.parseBBVALines(lines);
+        if (!cuentas.length) throw new Error('no reconocí el formato. Por ahora los PDF soportados son los estados mensuales de BBVA.');
+      } else {
+        cuentas = C.parseBancoExcel(XLSX, XLSX.read(buf, { type: 'array', cellNF: true }));
+        if (!cuentas) throw new Error('no reconocí el formato. Los Excel soportados son los de BROU e Itaú.');
+      }
+      let nmov = 0;
+      for (const c of cuentas) {
+        nmov += c.items.length;
+        const ex = S.bancos.find(x => x.nombre.trim() === c.nombre.trim());
+        if (!ex) { c.nombre = c.nombre.trim(); S.bancos.push(c); continue; }
+        // misma cuenta en otro archivo (otro mes): se unen
+        const minE = Math.min(...ex.items.map(i => i.fecha), Infinity), minC = Math.min(...c.items.map(i => i.fecha), Infinity);
+        const cPrimero = (c.fechaInicial != null && ex.fechaInicial != null) ? c.fechaInicial < ex.fechaInicial : minC < minE;
+        if (cPrimero) { ex.saldoInicial = c.saldoInicial; ex.fechaInicial = c.fechaInicial; } else if (c.saldoFinal != null) ex.saldoFinal = c.saldoFinal;
+        ex.items = ex.items.concat(c.items); ex.avisos = (ex.avisos || []).concat(c.avisos || []);
+      }
+      S.bFiles.push('<div class="okc">✓ ' + esc(f.name) + ' — ' + cuentas.map(c => esc(c.nombre.trim()) + ' (' + c.items.length + ' mov.)').join(' · ') + '</div>');
+    } catch (e) { S.bFiles.push('<div class="badc">✗ ' + esc(f.name) + ': ' + esc(e.message) + '</div>'); }
+  }
+  $('filesB').innerHTML = S.bFiles.join('') + (S.bancos.length ? '<div><button class="sec mini" id="clrB">Quitar estados cargados</button></div>' : '');
+  if ($('clrB')) $('clrB').onclick = () => { S.bancos = []; S.bFiles = []; $('filesB').innerHTML = ''; refreshCfg(); };
+  refreshCfg();
+});
+
+// ---------- configuración ----------
+function refreshCfg() {
+  const ok = S.mayor && S.bancos.length;
+  $('cfg').style.display = ok ? '' : 'none';
+  if (!ok) { $('res').style.display = 'none'; return; }
+  const pb = $('selB').value, pm = $('selM').value;
+  $('selB').innerHTML = S.bancos.map((c, i) => '<option value="' + i + '">' + esc(c.nombre) + ' — ' + c.items.length + ' mov.</option>').join('');
+  $('selM').innerHTML = S.mayor.cuentas.map((c, i) => '<option value="' + i + '">' + esc((c.rubro ? c.rubro + ' ' + c.nombre + ' · ' : '') + (c.codigo || 'sin código')) + ' — ' + c.n + ' asientos</option>').join('');
+  if (pb && $('selB').options[pb]) $('selB').value = pb; else { const i = S.bancos.findIndex(c => c.items.length); $('selB').value = i < 0 ? 0 : i; }
+  onBanco(pm);
+}
+function onBanco(keepM) {
+  const b = S.bancos[+$('selB').value]; if (!b) return;
+  // sugerir la cuenta del mayor: mismo banco y, si se puede, misma moneda según el nombre del rubro
+  const cs = S.mayor.cuentas;
+  if (keepM && $('selM').options[keepM] && keepM !== '0') $('selM').value = keepM;
+  else {
+    const esUSD = c => /U\$S|USD|D[OÓ]L/i.test(c.nombre), esCA = c => /AHORR/i.test(c.nombre);
+    const bCA = /ahorr/i.test(b.nombre);
+    let best = -1, bs = -1;
+    cs.forEach((c, i) => { let s = 0; if (c.codigo && C.norm(c.codigo) === C.norm(b.banco)) s += 4; if (c.nombre && esUSD(c) === (b.moneda === 'USD')) s += 2; if (c.nombre && esCA(c) === bCA) s += 1; if (s > bs) { bs = s; best = i; } });
+    $('selM').value = best;
+  }
+  if (b.items.length) {   // por defecto, meses completos
+    const ds = b.items.map(i => i.fecha), a = new Date(Math.min(...ds) * 86400000), z = new Date(Math.max(...ds) * 86400000);
+    $('desde').value = iso(C.dayFromYMD(a.getUTCFullYear(), a.getUTCMonth() + 1, 1));
+    $('hasta').value = iso(C.dayFromYMD(z.getUTCFullYear(), z.getUTCMonth() + 2, 1) - 1);
+  }
+  defaults();
+}
+function defaults() {
+  const b = S.bancos[+$('selB').value], mc = S.mayor.cuentas[+$('selM').value]; if (!b || !mc) return;
+  const d = fromIso($('desde').value) ?? -Infinity;
+  const notas = [];
+  const sumAntes = arr => arr.filter(i => i.fecha < d).reduce((s, x) => s + x.monto, 0);
+  $('iniB').value = b.saldoInicial != null ? C.fmtMoney(b.saldoInicial + sumAntes(b.items)) : '';
+  if (b.saldoInicial == null) notas.push('El archivo de ' + esc(b.banco) + ' no trae saldo inicial: escribilo a mano (el saldo al cierre del mes anterior) para poder comparar saldos. Los movimientos se comparan igual.');
+  const sa = S.mayor.saldosAnteriores[mc.rubro];
+  const solos = S.mayor.cuentas.filter(c => c.rubro === mc.rubro).length === 1;
+  const mItems = S.mayor.items.filter(i => i.rubro === mc.rubro && i.codigo === mc.codigo);
+  if (sa && solos) $('iniM').value = C.fmtMoney(sa.cents + sumAntes(mItems));
+  else {
+    $('iniM').value = $('iniB').value;
+    if (!solos) notas.push('El rubro ' + esc(mc.rubro) + ' del mayor mezcla varios bancos, así que su saldo anterior no sirve para un banco solo. Se toma como saldo inicial del mayor el mismo del banco (o sea, se asume que el período anterior quedó conciliado). Cambialo si no es así.');
+  }
+  if (S.mayor.moneda && b.moneda && S.mayor.moneda !== b.moneda) notas.push('<b>Ojo con la moneda:</b> el mayor está expresado en ' + MONEDA[S.mayor.moneda] + ' y esta cuenta del banco es en ' + MONEDA[b.moneda] + '. Los importes no van a coincidir. Hay que bajar el mayor de PSIG en la moneda de la cuenta.');
+  if (mc.codigo && C.norm(mc.codigo) !== C.norm(b.banco)) notas.push('La cuenta del mayor elegida es de ' + esc(mc.codigo) + ' y el estado es de ' + esc(b.banco) + '. Revisá la selección.');
+  (b.avisos || []).forEach(a => notas.push(esc(a)));
+  $('cfgAvisos').innerHTML = notas.map(n => '<div class="aviso">' + n + '</div>').join('');
+}
+$('selB').onchange = () => onBanco(); $('selM').onchange = defaults; $('desde').onchange = defaults;
+
+// ---------- conciliar ----------
+$('go').onclick = () => {
+  const bi = +$('selB').value, b = S.bancos[bi], mc = S.mayor.cuentas[+$('selM').value];
+  const d = fromIso($('desde').value) ?? -Infinity, h = fromIso($('hasta').value) ?? Infinity;
+  const enP = i => i.fecha >= d && i.fecha <= h;
+  const B = b.items.filter(enP).sort((x, y) => x.fecha - y.fecha).map((x, i) => Object.assign({}, x, { id: 'b' + i, lado: 'B' }));
+  const M = S.mayor.items.filter(i => i.rubro === mc.rubro && i.codigo === mc.codigo && enP(i)).sort((x, y) => x.fecha - y.fecha).map((x, i) => Object.assign({}, x, { id: 'm' + i, lado: 'M' }));
+  const dias = Math.max(0, +$('dias').value || 0), tol = Math.max(0, C.toCents($('tol').value) || 0);
+  const grupos = C.conciliar(B, M, { dias, tol });
+  grupos.forEach(g => g.estado = g.tipo === 'sugerido' ? 'sug' : 'ok');
+  const by = {}; B.concat(M).forEach(x => by[x.id] = x);
+  S.R = { B, M, by, grupos, dias, iniB: C.toCents($('iniB').value) || 0, iniM: C.toCents($('iniM').value) || 0, tieneIniB: $('iniB').value.trim() !== '',
+    banco: b, mc, desde: d, hasta: h, otras: S.bancos.filter((x, i) => i !== bi), gid: grupos.length + 1 };
+  S.sel.clear(); S.tab = 'pend';
+  $('res').style.display = ''; render();
+  $('res').scrollIntoView({ behavior: 'smooth', block: 'start' });
+};
+
+function estado() {
+  const R = S.R, ok = new Set(), sug = new Set();
+  R.grupos.forEach(g => (g.estado === 'ok' ? g.b.concat(g.m).forEach(i => ok.add(i)) : g.b.concat(g.m).forEach(i => sug.add(i))));
+  const pb = R.B.filter(x => !ok.has(x.id)), pm = R.M.filter(x => !ok.has(x.id));
+  const sum = a => a.reduce((s, x) => s + x.monto, 0);
+  const gOk = R.grupos.filter(g => g.estado === 'ok'), gDif = gOk.filter(g => g.dif !== 0);
+  const finB = R.iniB + sum(R.B), finM = R.iniM + sum(R.M);
+  return { ok, sug, pb, pm, sum, gOk, gDif, finB, finM, difCent: gDif.reduce((s, g) => s + g.dif, 0), sugs: R.grupos.filter(g => g.estado === 'sug') };
+}
+
+function pistas(x, E) {
+  const R = S.R, out = [];
+  if (x.lado === 'M') {
+    for (const c of R.otras) { const h = c.items.find(i => i.monto === x.monto && Math.abs(i.fecha - x.fecha) <= R.dias); if (h) { out.push('Ese importe aparece en ' + c.nombre + ' el ' + C.fmtDay(h.fecha) + ': puede estar contabilizado en la cuenta equivocada.'); break; } }
+    const rep = R.M.find(i => i.id !== x.id && i.monto === x.monto && E.ok.has(i.id) && Math.abs(i.fecha - x.fecha) <= 15);
+    if (rep) out.push('Posible repetido: mismo importe que "' + rep.desc + '" del ' + C.fmtDay(rep.fecha) + ', que sí está en el banco.');
+  } else {
+    const rep = R.B.find(i => i.id !== x.id && i.monto === -x.monto && !E.ok.has(i.id) && Math.abs(i.fecha - x.fecha) <= R.dias);
+    if (rep) out.push('Hay un movimiento contrario por el mismo importe el ' + C.fmtDay(rep.fecha) + ' (se anulan entre sí).');
+  }
+  if (E.sug.has(x.id)) out.push('Tiene una sugerencia para revisar.');
+  return out.map(t => '<span class="hint">' + esc(t) + '</span>').join('');
+}
+
+function tablaPend(arr, E, titulo, vacio) {
+  const tot = E.sum(arr);
+  return '<div><h2>' + titulo + ' · ' + arr.length + ' · total ' + C.fmtMoney(tot) + '</h2>' + (arr.length ? '<div class="scroll"><table><thead><tr><th></th><th>Fecha</th><th>Detalle</th><th class="n">Importe</th></tr></thead><tbody>' +
+    arr.map(x => '<tr class="pick' + (S.sel.has(x.id) ? ' sel' : '') + '" data-id="' + x.id + '"><td><input type="checkbox"' + (S.sel.has(x.id) ? ' checked' : '') + '></td><td class="f">' + C.fmtDay(x.fecha) + '</td><td>' + esc(x.desc) + (x.ref ? ' <span class="mut small">' + esc(x.ref) + '</span>' : '') + pistas(x, E) + '</td><td class="n">' + money(x.monto) + '</td></tr>').join('') +
+    '</tbody></table></div>' : '<p class="mut">' + vacio + '</p>') + '</div>';
+}
+const TIPO = { exacto: ['Mismo importe', ''], grupo: ['Suma de varios', ''], aprox: ['Diferencia de centavos', 'w'], gastos: ['Gastos bancarios del mes', 'w'], sugerido: ['Sugerencia', 'w'], manual: ['Manual', ''] };
+function grupoHTML(g, botones) {
+  const R = S.R, li = id => { const x = R.by[id]; return '<div class="li"><span><span class="mut">' + C.fmtDay(x.fecha).slice(0, 5) + '</span> ' + esc(x.desc) + '</span><span>' + money(x.monto) + '</span></div>'; };
+  const t = TIPO[g.tipo] || [g.tipo, ''];
+  return '<div class="grp"><div class="h"><span class="badge ' + t[1] + '">' + t[0] + '</span>' + (g.dif ? '<span class="neg">diferencia mayor − banco: ' + C.fmtMoney(g.dif) + '</span>' : '') + '</div><div><div class="mut small">BANCO</div>' + g.b.map(li).join('') + '</div><div><div class="mut small">MAYOR</div>' + g.m.map(li).join('') + '</div><div>' + botones + '</div></div>';
+}
+
+function render() {
+  const R = S.R, E = estado();
+  const dif = E.finM - E.finB;
+  const expl = (R.iniM - R.iniB) + E.sum(E.pm) - E.sum(E.pb) + E.difCent;
+  const k = (t, v, s, cls) => '<div class="kpi ' + (cls || '') + '"><div class="t">' + t + '</div><div class="v">' + v + '</div><div class="s">' + (s || '') + '</div></div>';
+  $('kpis').innerHTML =
+    k('Saldo final banco', C.fmtMoney(E.finB), R.banco.saldoFinal != null && R.banco.items.length && R.hasta >= Math.max(...R.banco.items.map(i => i.fecha)) && R.banco.saldoFinal !== E.finB ? '<span class="neg">el estado dice ' + C.fmtMoney(R.banco.saldoFinal) + '</span>' : esc(R.banco.nombre)) +
+    k('Saldo final mayor', C.fmtMoney(E.finM), esc((R.mc.rubro ? R.mc.rubro + ' · ' : '') + R.mc.codigo)) +
+    k('Diferencia (mayor − banco)', C.fmtMoney(dif), dif === 0 ? 'Los saldos coinciden' : 'Falta explicar abajo', dif === 0 ? 'good' : 'bad') +
+    k('En el banco, falta en el mayor', E.pb.length, 'total ' + C.fmtMoney(E.sum(E.pb))) +
+    k('En el mayor, no está en el banco', E.pm.length, 'total ' + C.fmtMoney(E.sum(E.pm))) +
+    k('Conciliados con diferencia', E.gDif.length, 'total ' + C.fmtMoney(E.difCent));
+  const av = [];
+  if (!R.tieneIniB) av.push('No hay saldo inicial del banco cargado: los saldos de arriba son sólo el neto de movimientos del período.');
+  if (R.iniM !== R.iniB) av.push('Los saldos iniciales ya arrancan distintos (mayor − banco = ' + C.fmtMoney(R.iniM - R.iniB) + '): esa parte de la diferencia viene de períodos anteriores.');
+  av.push('Control: diferencia de saldos ' + C.fmtMoney(dif) + ' = saldos iniciales ' + C.fmtMoney(R.iniM - R.iniB) + ' + pendientes del mayor ' + C.fmtMoney(E.sum(E.pm)) + ' − pendientes del banco ' + C.fmtMoney(E.sum(E.pb)) + ' + conciliados con diferencia ' + C.fmtMoney(E.difCent) + (expl === dif ? '  ✓' : '  ✗ no cierra'));
+  $('avisos').innerHTML = av.map(a => '<div class="aviso">' + esc(a) + '</div>').join('');
+
+  const tabs = [['pend', 'Diferencias', E.pb.length + E.pm.length], ['sug', 'Sugerencias', E.sugs.length], ['cent', 'Con diferencia', E.gDif.length], ['ok', 'Conciliados', E.gOk.length]];
+  $('tabs').innerHTML = tabs.map(t => '<button class="tab' + (S.tab === t[0] ? ' on' : '') + '" data-t="' + t[0] + '">' + t[1] + '<i>' + t[2] + '</i></button>').join('');
+  $('tabs').querySelectorAll('.tab').forEach(b => b.onclick = () => { S.tab = b.dataset.t; render(); });
+
+  let h = '';
+  if (S.tab === 'pend') {
+    h = '<p class="mut small" style="margin-top:0">Marcá movimientos de los dos lados para conciliarlos a mano (por ejemplo, un total del mayor contra varios del banco).</p><div class="grid2">' +
+      tablaPend(E.pb, E, 'En el banco y no en el mayor', 'Nada pendiente: todo lo del banco está contabilizado.') +
+      tablaPend(E.pm, E, 'En el mayor y no en el banco', 'Nada pendiente: todo lo del mayor aparece en el banco.') + '</div>';
+  } else if (S.tab === 'sug') {
+    h = E.sugs.length ? '<p class="mut small" style="margin-top:0">Combinaciones que suman exacto pero en días distintos. No cuentan como conciliadas hasta que las aceptes.</p>' + E.sugs.map(g => grupoHTML(g, '<button class="mini" data-acc="' + g.id + '">Aceptar</button> <button class="mini sec" data-des="' + g.id + '">Descartar</button>')).join('') : '<p class="mut">No hay sugerencias.</p>';
+  } else {
+    const gs = S.tab === 'cent' ? E.gDif : E.gOk.slice().sort((a, b) => (a.tipo === 'exacto') - (b.tipo === 'exacto'));
+    h = gs.length ? '<div class="scroll">' + gs.map(g => grupoHTML(g, '<button class="mini sec" data-des="' + g.id + '">Deshacer</button>')).join('') + '</div>' : '<p class="mut">Nada por acá.</p>';
+  }
+  $('panel').innerHTML = h;
+  $('panel').querySelectorAll('tr.pick').forEach(tr => tr.onclick = () => {
+    const id = tr.dataset.id; S.sel.has(id) ? S.sel.delete(id) : S.sel.add(id);
+    tr.classList.toggle('sel', S.sel.has(id)); tr.querySelector('input').checked = S.sel.has(id); barra(E);
+  });
+  $('panel').querySelectorAll('[data-acc]').forEach(b => b.onclick = () => { R.grupos.find(g => g.id === b.dataset.acc).estado = 'ok'; render(); });
+  $('panel').querySelectorAll('[data-des]').forEach(b => b.onclick = () => { R.grupos = R.grupos.filter(g => g.id !== b.dataset.des); render(); });
+
+  barra(E);
+}
+
+// barra de selección (abajo)
+function barra(E) {
+  const R = S.R;
+  const sb = [...S.sel].filter(i => i[0] === 'b').map(i => R.by[i]), sm = [...S.sel].filter(i => i[0] === 'm').map(i => R.by[i]);
+  const bar = $('bar');
+  if (S.sel.size && S.tab === 'pend') {
+    const tb = E.sum(sb), tm = E.sum(sm);
+    bar.className = 'bar on';
+    bar.innerHTML = '<span>Banco: ' + sb.length + ' mov. · ' + C.fmtMoney(tb) + '</span><span>Mayor: ' + sm.length + ' mov. · ' + C.fmtMoney(tm) + '</span><span>Diferencia: <b>' + C.fmtMoney(tm - tb) + '</b></span><button id="mk"' + (sb.length && sm.length ? '' : ' disabled') + '>Conciliar selección</button><button class="sec" id="cl">Limpiar</button>';
+    $('cl').onclick = () => { S.sel.clear(); render(); };
+    $('mk').onclick = () => {
+      const idsSel = new Set(S.sel);
+      R.grupos = R.grupos.filter(g => !(g.estado === 'sug' && g.b.concat(g.m).some(i => idsSel.has(i))));
+      R.grupos.push({ id: 'g' + (R.gid++), tipo: 'manual', estado: 'ok', b: sb.map(x => x.id), m: sm.map(x => x.id), dif: tm - tb });
+      S.sel.clear(); render();
+    };
+  } else bar.className = 'bar';
+}
+
+// ---------- exportar ----------
+$('exp').onclick = () => {
+  const R = S.R, E = estado(), n = c => c / 100;
+  const wb = XLSX.utils.book_new();
+  const dif = E.finM - E.finB;
+  const resumen = [['Conciliación bancaria'], ['Banco', R.banco.nombre], ['Mayor', (R.mc.rubro ? R.mc.rubro + ' ' : '') + R.mc.codigo + ' (' + S.mayorFile + ')'], ['Período', (isFinite(R.desde) ? C.fmtDay(R.desde) : '') + ' al ' + (isFinite(R.hasta) ? C.fmtDay(R.hasta) : '')], [],
+    ['', 'Banco', 'Mayor', 'Mayor − Banco'], ['Saldo inicial', n(R.iniB), n(R.iniM), n(R.iniM - R.iniB)], ['Movimientos del período', n(E.sum(R.B)), n(E.sum(R.M)), n(E.sum(R.M) - E.sum(R.B))], ['Saldo final', n(E.finB), n(E.finM), n(dif)], [],
+    ['Explicación de la diferencia'], ['Diferencia de saldos iniciales', n(R.iniM - R.iniB)], ['En el mayor y no en el banco (' + E.pm.length + ')', n(E.sum(E.pm))], ['En el banco y no en el mayor (' + E.pb.length + '), se resta', n(-E.sum(E.pb))], ['Conciliados con diferencia de importe (' + E.gDif.length + ')', n(E.difCent)], ['Total explicado', n((R.iniM - R.iniB) + E.sum(E.pm) - E.sum(E.pb) + E.difCent)]];
+  const add = (name, rows, widths) => { const ws = XLSX.utils.aoa_to_sheet(rows); ws['!cols'] = widths.map(w => ({ wch: w })); XLSX.utils.book_append_sheet(wb, ws, name); };
+  add('Resumen', resumen, [44, 16, 16, 16]);
+  const fila = x => [C.fmtDay(x.fecha), x.desc, x.ref || '', n(x.monto)];
+  add('Falta en el mayor', [['Fecha', 'Detalle (banco)', 'Documento', 'Importe']].concat(E.pb.map(fila)), [12, 60, 20, 14]);
+  add('No está en el banco', [['Fecha', 'Referencia (mayor)', 'Asiento', 'Importe']].concat(E.pm.map(fila)), [12, 44, 14, 14]);
+  const rows = [['Grupo', 'Tipo', 'Lado', 'Fecha', 'Detalle', 'Importe', 'Diferencia del grupo']];
+  E.gOk.forEach((g, i) => { g.b.forEach(id => rows.push([i + 1, TIPO[g.tipo][0], 'Banco', ...fila(R.by[id]).filter((_, j) => j !== 2), ''])); g.m.forEach((id, j) => rows.push([i + 1, TIPO[g.tipo][0], 'Mayor', ...fila(R.by[id]).filter((_, q) => q !== 2), j === g.m.length - 1 && g.dif ? n(g.dif) : ''])); });
+  add('Conciliados', rows, [7, 24, 8, 12, 60, 14, 18]);
+  XLSX.writeFile(wb, 'conciliacion_' + C.norm(R.banco.banco) + '_' + (isFinite(R.hasta) ? iso(R.hasta).slice(0, 7) : '') + '.xlsx');
+};
+</script>
+</body>
+</html>
